@@ -17,6 +17,12 @@ The first version provides a WordPress admin menu named `Signatures` with:
 
 The plugin entry point is `signatur.php`. Translation files are stored in `languages/` and use the `signatur` text domain.
 
+## Beacon And Updates (since 1.12.0)
+
+- `beacon/` reports to Relevant's Plugin Monitor, registered in `signatur.php` with `SIGNATUR_CAP_EDIT`. The folder is the same in every plugin: never change it here, least of all `public_key` and `address_file` in `beacon/config.php`.
+- The centre shows `docs/icon.svg` and the pictures in `README.md` (from the release's tag), so `README.md` is in the zip and `docs/` is not.
+- Sites read the release's `update.json` (made by `.github/update-json.php` from the header and `readme.txt`), not GitHub's API. A git working copy gets no updates (`signatur_is_working_copy()`).
+
 ## Development Rules
 
 - Do not write, edit, delete, or automatically refactor project code without the user's explicit approval in the current conversation.

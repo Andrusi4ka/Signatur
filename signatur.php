@@ -3,8 +3,8 @@
 /**
  * Plugin Name: Signatures
  * Description: Creates and manages email signature templates.
- * Version: 1.11.0
- * Author: Relevant AS (Andrii Boiko)
+ * Version: 1.12.0
+ * Author: Relevant AS
  * Plugin URI: https://relevant.no/
  * Author URI: https://relevant.no/
  * Text Domain: signatur
@@ -18,12 +18,13 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('SIGNATUR_VERSION', '1.11.0');
+define('SIGNATUR_VERSION', '1.12.0');
 define('SIGNATUR_DB_VERSION', '1.5.1');
 define('SIGNATUR_PLUGIN_FILE', __FILE__);
 define('SIGNATUR_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SIGNATUR_REPOSITORY', 'https://github.com/Andrusi4ka/Signatur/');
 
+require_once SIGNATUR_PLUGIN_DIR . 'beacon/load.php';
 require_once SIGNATUR_PLUGIN_DIR . 'includes/i18n.php';
 require_once SIGNATUR_PLUGIN_DIR . 'includes/roles.php';
 require_once SIGNATUR_PLUGIN_DIR . 'includes/palette.php';
@@ -34,6 +35,9 @@ require_once SIGNATUR_PLUGIN_DIR . 'includes/database.php';
 require_once SIGNATUR_PLUGIN_DIR . 'includes/admin-pages.php';
 require_once SIGNATUR_PLUGIN_DIR . 'includes/actions.php';
 require_once SIGNATUR_PLUGIN_DIR . 'includes/shortcode.php';
+
+// Reports to Relevant (beacon/README.md): never on the site's own pages.
+Relevant_Beacon_Loader::plugin('signatur', __FILE__, 'Signatures', SIGNATUR_CAP_EDIT, 'Andrusi4ka/Signatur');
 
 register_activation_hook(__FILE__, 'signatur_activate');
 add_action('plugins_loaded', 'signatur_load_textdomain');
@@ -60,30 +64,41 @@ add_action('init', 'signatur_register_shortcode');
 add_action('plugins_loaded', 'signatur_updates');
 
 /**
- * Updates from GitHub: a release (tag "vX.Y.Z" with the signatur.zip built
- * by .github/workflows/release.yml) shows up under Plugins like any other
- * update. The same library adds "View details" (from readme.txt) and
- * "Check for updates" under the plugin there.
+ * Whether this copy is a git working copy (a ".git" folder in it): an update
+ * replaces the whole folder and would wipe the work in progress, so such a
+ * copy is never offered updates.
+ */
+function signatur_is_working_copy()
+{
+    return (bool) apply_filters('signatur_is_working_copy', file_exists(SIGNATUR_PLUGIN_DIR . '.git'));
+}
+
+/**
+ * Updates from GitHub: a release (tag "vX.Y.Z" with the signatur.zip and
+ * update.json made by .github/workflows/release.yml) shows up under Plugins
+ * like any other update. The same library adds "View details" (from
+ * readme.txt) and "Check for updates" under the plugin there. Not for a git
+ * working copy.
+ * The site reads the release's update.json (.github/update-json.php), a
+ * plain file: GitHub's API allows 60 requests an hour from one server, too
+ * few for many sites with many plugins on it ("HTTP status code: 403").
  */
 function signatur_updates()
 {
     $library = SIGNATUR_PLUGIN_DIR . 'vendor/plugin-update-checker/plugin-update-checker.php';
 
-    if ((! is_admin() && ! wp_doing_cron()) || ! file_exists($library)) {
+    if ((! is_admin() && ! wp_doing_cron()) || ! file_exists($library) || signatur_is_working_copy()) {
         return;
     }
 
     require_once $library;
 
     $checker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
-        SIGNATUR_REPOSITORY,
+        SIGNATUR_REPOSITORY . 'releases/latest/download/update.json',
         SIGNATUR_PLUGIN_FILE,
         'signatur'
     );
 
-    // The release's zip, which holds just the plugin (not the repository's dev files).
-    $checker->getVcsApi()->enableReleaseAssets('/signatur\.zip($|[?&#])/i');
-
-    // Without a release yet, the details come from main.
-    $checker->setBranch('main');
+    // A file takes no questions: nothing about the site (its versions, its language) goes with the request.
+    $checker->addQueryArgFilter('__return_empty_array');
 }

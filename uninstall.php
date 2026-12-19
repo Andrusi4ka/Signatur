@@ -13,6 +13,9 @@ $wpdb->query("DROP TABLE IF EXISTS {$table_name}");
 delete_option('signatur_db_version');
 delete_option('signatur_roles');
 
+// Last update check (Plugin Update Checker).
+delete_site_option('external_updates-signatur');
+
 // Remove the plugin's uploaded signature images (wp-content/uploads/signatur/).
 $uploads = wp_upload_dir();
 
@@ -36,3 +39,7 @@ if (! empty($uploads['basedir'])) {
         @rmdir($signatur_dir);
     }
 }
+
+// Tells the centre that the plugin is gone (beacon/README.md).
+require_once __DIR__ . '/beacon/load.php';
+Relevant_Beacon_Loader::uninstall('signatur');

@@ -1,4 +1,4 @@
-# Publishes a release with signatur.zip for every "vX.Y.Z" tag; sites with
+# Publishes a release with signatur.zip and update.json for every "vX.Y.Z" tag; sites with
 # the plugin then see the update under Plugins (signatur.php:
 # signatur_updates()).
 name: Release
@@ -43,7 +43,17 @@ jobs:
           cd build
           zip -qr ../signatur.zip signatur
 
+      # What the sites read to see the update (instead of GitHub's API, which
+      # allows few requests): no release without it.
+      - name: Build update.json
+        run: |
+          php .github/update-json.php > update.json
+          jq -e --arg version "${GITHUB_REF_NAME#v}" '.version == $version and (.sections.changelog | contains($version)) and (.download_url | endswith("/v" + $version + "/signatur.zip"))' update.json
+
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          files: signatur.zip
+          files: |
+            signatur.zip
+            update.json
+          fail_on_unmatched_files: true
           generate_release_notes: true

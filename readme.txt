@@ -4,7 +4,7 @@ Tags: email signature, signature, gmail, outlook
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,12 +21,19 @@ Signatures adds a "Signatures" menu (for administrators, and the roles they allo
 * `[signatur id="123" copy="no"]` shows the signature without the button.
 * Languages: English and Norwegian (Bokmål).
 
+Reports to Relevant: once a day, and when one of Relevant's plugins is installed, updated, switched on or off or deleted, the site tells Relevant AS its address, its WordPress and PHP versions, the plugin's version and the newer one WordPress offers, how many users of each role have access, and the role (never the name) of the user behind the change; also what the plugin says of itself: its description, author, requirements, latest changes and the pictures of its README. This is how Relevant knows where a fix is needed. Relevant can ask the site to report or to update the plugin. Nothing runs on the site's own pages.
+
 == Installation ==
 
 1. Upload the plugin folder to `/wp-content/plugins/` or install the zip under Plugins → Add New → Upload Plugin.
 2. Activate it. Updates then come from the plugin's GitHub releases under Plugins, like any other update.
 
 == Changelog ==
+
+= 1.12.0 =
+* Reports to Relevant: the site tells Relevant AS which version of Signatures it has and when it is installed, updated, switched on or off or deleted, so Relevant knows where an update is needed, and can update it from afar. No signatures and nothing visitors type in are sent; what is sent is listed in the plugin's description. The signatures work as before.
+* Updates: the site reads one small file of the latest release instead of asking GitHub's API, which allows few requests from one server. No more "Could not determine if updates are available" (HTTP status code: 403) where many sites or plugins share a server. This update itself may still meet it once: try again an hour later.
+* Deleting the plugin also removes its stored update check.
 
 = 1.11.0 =
 * The WPBakery element: "Copy message" (Show / Hide) instead of hiding the copy button; after a copy, "Copied" shows at the right of the button for a moment.
